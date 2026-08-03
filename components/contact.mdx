@@ -1,0 +1,124 @@
+---
+title: "Contact Page — Dye-Splash Form and Success Animation"
+sidebarTitle: "Contact"
+description: "A three-field contact form with a 'Soaking…' loading state and a dye-splash SVG filter success animation — currently a front-end simulation only."
+---
+
+The `Contact` component (internally `function X`) presents a minimal contact form styled around the dye-splash aesthetic. On submission, the button transitions to a *"Soaking…"* loading state for 1 500 ms before the entire background animates with an SVG `dye-splash` filter and a success message replaces the form.
+
+## What It Displays
+
+The page contains:
+
+1. **Section header** — title **"LEAVE A MARK"** and subtitle *"Got a project in mind? Let's mix some colors together."*
+2. **Form** — three fields:
+   - **Name** — `type="text"`, required
+   - **Email** — `type="email"`, required
+   - **Message** — `<textarea>`, required
+3. **Submit button** — labeled **"Send Message"** at rest. During the simulated async delay it shows **"Soaking…"** with a disabled state.
+4. **Success state** — after the delay the form is replaced by the message: *"Message soaked in! I'll get back to you before the dye dries."* The background simultaneously transitions to the `dye-splash` SVG filter effect.
+
+<Warning>
+  **The form submit is a UI-only simulation.** There is no backend, API route, or email service connected. The 1 500 ms delay and success message are triggered by a `setTimeout` — no data is sent anywhere. To make the form functional, you must integrate a form service such as [Formspree](https://formspree.io), [EmailJS](https://www.emailjs.com), or a custom API endpoint. Replace the `setTimeout` mock with your real `fetch` / `axios` call inside the submit handler.
+</Warning>
+
+## Content Data
+
+All strings are inline in the component JSX:
+
+```jsx
+// Header
+title:    "LEAVE A MARK"
+subtitle: "Got a project in mind? Let's mix some colors together."
+
+// Button states
+idle:     "Send Message"
+loading:  "Soaking..."
+
+// Success message
+"Message soaked in! I'll get back to you before the dye dries."
+```
+
+Form field labels and `placeholder` attributes are also inline strings — edit them directly in the JSX.
+
+## Animation Details
+
+| Element | Technique | Details |
+|---|---|---|
+| Section title | `initial → animate` on mount | `y: -20 → 0`, `opacity: 0 → 1` |
+| Subtitle | Delayed fade | Enters ~150 ms after the title |
+| Form fields | `whileInView` stagger | Each field slides up and fades in, staggered by index |
+| Submit button | `whileHover` / `whileTap` | Scale up on hover (`1.04`), scale down on tap (`0.97`) |
+| Loading state | State-driven re-render | `isLoading` state swap replaces button text and disables interaction |
+| Success message | `AnimatePresence` swap | Form exits with `opacity: 0`, success block enters with `opacity: 0 → 1` and `y: 20 → 0` |
+| Background | SVG filter transition | On success, the `dye-splash` SVG filter is applied to the background element with an animated `feDisplacementMap` scale |
+
+## Customization
+
+**Wire up a real form service (Formspree example)**
+
+Replace the `setTimeout` mock in the submit handler with a real `fetch` call:
+
+```js
+const handleSubmit = async (e) => {
+  e.preventDefault();
+  setLoading(true);
+  try {
+    const res = await fetch("https://formspree.io/f/YOUR_FORM_ID", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name, email, message }),
+    });
+    if (res.ok) setSuccess(true);
+  } catch (err) {
+    console.error(err);
+  } finally {
+    setLoading(false);
+  }
+};
+```
+
+**Wire up EmailJS**
+
+```js
+import emailjs from "@emailjs/browser";
+
+const handleSubmit = async (e) => {
+  e.preventDefault();
+  setLoading(true);
+  await emailjs.send("SERVICE_ID", "TEMPLATE_ID", { name, email, message }, "PUBLIC_KEY");
+  setLoading(false);
+  setSuccess(true);
+};
+```
+
+**Change the success message**
+
+Locate the success-state render block and update the string:
+
+```jsx
+// Before
+"Message soaked in! I'll get back to you before the dye dries."
+
+// After
+"Thanks! I'll be in touch within 48 hours."
+```
+
+**Change the loading delay (mock only)**
+
+While you're still using the mock, the delay is set via `setTimeout`:
+
+```js
+setTimeout(() => {
+  setLoading(false);
+  setSuccess(true);
+}, 1500);   // ← change to 800 for a shorter wait
+```
+
+**Add a new form field**
+
+Add a controlled `<input>` or `<textarea>` element with its own `useState` entry, include it in the validation check, and pass it to your form service payload.
+
+<Tip>
+  If you add real form submission, consider adding a visible error state alongside the success state. The `AnimatePresence` swap pattern already in the component makes it straightforward to add a third `isError` branch that swaps in a failure message with the same animation.
+</Tip>

@@ -1,0 +1,74 @@
+{
+  "projectType": "frontend",
+  "projectName": "Dyed in the Wool",
+  "projectDescription": "A React-based creative developer portfolio with a tie-dye textile aesthetic, featuring fluid animations, SVG filter effects, and sections for projects, skills, work history, and contact.",
+  "theme": "willow",
+  "primaryColor": "#0d9488",
+  "lightColor": "#2dd4bf",
+  "darkColor": "#1e3a8a",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Overview",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": ["introduction", "getting-started"]
+          },
+          {
+            "group": "Architecture",
+            "pages": ["architecture/overview", "architecture/routing", "architecture/styling"]
+          }
+        ]
+      },
+      {
+        "tab": "Components",
+        "groups": [
+          {
+            "group": "Core Components",
+            "pages": ["components/layout", "components/tie-dye-background", "components/dye-drop-cursor"]
+          },
+          {
+            "group": "Page Components",
+            "pages": ["components/home", "components/about", "components/projects", "components/skills", "components/work", "components/contact"]
+          }
+        ]
+      },
+      {
+        "tab": "Customization",
+        "groups": [
+          {
+            "group": "Theming",
+            "pages": ["customization/color-palette", "customization/typography", "customization/animations"]
+          },
+          {
+            "group": "Deployment",
+            "pages": ["customization/build", "customization/static-pages"]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Tie-dye inspired visual theme with organic color transitions",
+    "Custom DyeDropCursor with animated ink-drop trail effect",
+    "TieDyeBackground component with multiple pattern variants (spiral, bullseye, crumple)",
+    "Framer Motion scroll-driven and enter animations throughout",
+    "SVG feTurbulence and feDisplacementMap filter effects for textile textures",
+    "Client-side React Router v6 SPA with animated page transitions",
+    "Static HTML pages for each route enabling GitHub Pages deployment",
+    "Interactive skills visualization with dye-bottle metaphor",
+    "Project cards with modal expand animations using Framer Motion layoutId",
+    "Contact form with animated dye-splash success state"
+  ],
+  "publicApiSurface": [
+    "TieDyeBackground — variant: 'spiral' | 'bullseye' | 'crumple', opacity: number, colors: string[]",
+    "DyeDropCursor — cursor component with animated ink-drop trail (colors: #0d9488, #2dd4bf, #99f6e4, #db2777, #0369a1)",
+    "Layout — wraps all pages with fixed nav header, AnimatePresence page transitions, and grain overlay",
+    "Routes: / (Home), /about (About), /projects (Projects), /skills (Skills), /work (Work), /contact (Contact)",
+    "Tailwind custom colors: dye-primary (#0d9488), dye-light (#2dd4bf), dye-magenta (#db2777), dye-indigo (#1e3a8a), dye-ocean (#0369a1), dye-dark, dye-fabric",
+    "Project data model: { id, title, type, color, description, tags }",
+    "Work history data model: { year, company, role, color, description }",
+    "Skills data model: { name, color, level (0-100) }"
+  ]
+}

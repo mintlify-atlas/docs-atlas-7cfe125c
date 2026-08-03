@@ -1,0 +1,91 @@
+---
+title: "Building and Deploying Dyed in the Wool"
+sidebarTitle: "Build"
+description: "Run vite build to produce an optimized static bundle, then deploy to GitHub Pages, Netlify, Vercel, or any CDN — no server required."
+---
+
+## Overview
+
+Dyed in the Wool is a fully static single-page application — all content is baked into the JavaScript bundle at build time. There is no backend, no API calls, and no server-side rendering. The entire site is a collection of static files that can be hosted anywhere a CDN or static file host is available.
+
+## Development Server
+
+Start the Vite dev server for local development with hot module replacement (HMR):
+
+```bash
+npm run dev
+```
+
+Vite starts at `http://localhost:5173` by default. Changes to source files are reflected instantly in the browser without a full reload.
+
+## Production Build
+
+Compile, bundle, and minify the app for production:
+
+```bash
+# Development
+npm run dev
+
+# Production build
+npm run build
+
+# Preview production build locally
+npm run preview
+```
+
+`npm run build` outputs optimized, minified JS and CSS into the `dist/` directory. `npm run preview` spins up a local server pointing at `dist/` so you can verify the production bundle before deploying.
+
+## GitHub Pages Deployment
+
+GitHub Pages is the pre-configured deployment target for this project. The app uses HashRouter so all routing works from a single `index.html` without any server-side configuration.
+
+<Steps>
+  <Step title="Build the project">
+    Run `npm run build` to generate the production bundle in `dist/`.
+  </Step>
+  <Step title="Copy static pages">
+    Copy `pages/*.html` and `.nojekyll` into `dist/` so GitHub Pages can serve each route directly. Configure your CI pipeline (e.g. a GitHub Actions workflow) to do this automatically on every push.
+  </Step>
+  <Step title="Push dist to gh-pages">
+    Deploy the contents of `dist/` to the `gh-pages` branch using the `gh-pages` package:
+
+    ```bash
+    npx gh-pages -d dist
+    ```
+  </Step>
+  <Step title="Enable GitHub Pages">
+    In your repository on GitHub, go to **Settings → Pages** and set the source to the `gh-pages` branch, root `/`. GitHub will publish the site at `https://username.github.io/dyed-in-the-wool/`.
+  </Step>
+</Steps>
+
+<Note>
+  The repo ships with the production build output (`assets/main.js`, `assets/main.css`, `assets/proxy.js`, all page HTML files) already committed to `main`. This means you can point GitHub Pages directly at the **`main` branch root** for a zero-build deployment — no CI pipeline required.
+</Note>
+
+## Netlify and Vercel
+
+Both platforms work out of the box since all routing is hash-based and requires no server rewrites.
+
+**Option A — drag and drop:** Run `npm run build` locally, then drag the `dist/` folder into the Netlify or Vercel dashboard.
+
+**Option B — connect repo:** Link the repository and set the following in the platform's build settings:
+
+| Setting | Value |
+|---|---|
+| Build command | `npm run build` |
+| Publish / output directory | `dist` |
+
+No redirect rules or `_redirects` files are needed.
+
+<Warning>
+  If you deploy to a subdirectory — for example `username.github.io/dyed-in-the-wool/` — you must set the Vite base path to match. Add `base: '/dyed-in-the-wool/'` to `vite.config.js`:
+
+  ```js
+  // vite.config.js
+  export default {
+    base: '/dyed-in-the-wool/',
+  }
+  ```
+
+  You will also need to update the relative asset paths (`src="../assets/main.js"`, `href="../assets/main.css"`) inside each file in `pages/*.html` to reflect the new base path. See [Static Pages](/customization/static-pages) for details on those files.
+</Warning>

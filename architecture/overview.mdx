@@ -1,0 +1,90 @@
+---
+title: "Architecture Overview: How Dyed in the Wool Is Built"
+sidebarTitle: "Overview"
+description: "Explore the component hierarchy, technology stack, and data flow that power the Dyed in the Wool portfolio — from Vite bundling to React Router navigation."
+---
+
+Dyed in the Wool is a single-page React portfolio bundled with Vite and deployed as a static site on GitHub Pages. Every visual layer — animated backgrounds, SVG displacement filters, cursor effects, and page transitions — is composed directly inside the React component tree, with no external state management and no backend.
+
+## Technology Stack
+
+| Layer | Technology |
+|-------|-----------|
+| UI framework | React 18 (`createRoot`, StrictMode) |
+| Bundler | Vite (ESM output: `assets/main.js`, `assets/proxy.js`, `assets/main.css`) |
+| Routing | React Router v6 — `HashRouter` for GitHub Pages compatibility |
+| Animation | Framer Motion (`motion.*`, `AnimatePresence`, `layoutId`) |
+| Styling | Tailwind CSS with custom `dye-*` color tokens |
+| Icons | Lucide React v0.522.0 (`ArrowRight`, `ExternalLink`, `Github`, `Send`, `X`) |
+| Fonts | Google Fonts — **Caveat Brush** (display) + **DM Sans** (body) |
+
+## Project Structure
+
+```
+dyed-in-the-wool/
+├── index.html                  # SPA shell — mounts <div id="root">
+├── assets/
+│   ├── main.js                 # Vite bundle: all routes, components, React Router
+│   ├── proxy.js                # Shared chunk: React, ReactDOM, Framer Motion
+│   └── main.css                # Compiled Tailwind output
+├── components/
+│   ├── DyeDropCursor.js        # Custom SVG cursor + AnimatePresence wrapper
+│   ├── Layout.js               # App shell: header nav, grain overlay, page outlet
+│   └── TieDyeBackground.js     # Procedural SVG background (spiral / bullseye / crumple)
+└── pages/
+    ├── About.html              # Static HTML stub for GitHub Pages direct-URL support
+    ├── Contact.html
+    ├── Projects.html
+    ├── Skills.html
+    └── Work.html
+```
+
+## Component Hierarchy
+
+The entire app renders inside a single `HashRouter`. The `Layout` component acts as the persistent shell — it renders on every route — while child route components mount and unmount inside `<Outlet />` wrapped in `AnimatePresence`.
+
+```
+<HashRouter>
+  <Layout>  (nav header + grain overlay + AnimatePresence)
+    <DyeDropCursor />    (fixed, z-[100])
+    <AnimatePresence mode="wait">
+      <motion.div>       (page transition wrapper — keyed on location.pathname)
+        <Outlet />       (active route component)
+      </motion.div>
+    </AnimatePresence>
+  </Layout>
+</HashRouter>
+```
+
+`DyeDropCursor` is also re-used as a standalone `AnimatePresence` host inside the Projects page to animate the project detail modal in and out.
+
+## Data Flow
+
+Dyed in the Wool has **no API calls and no state management library**. All page data is defined as static JavaScript arrays co-located in `assets/main.js`:
+
+- **Projects** — array of `{ id, title, type, color, description, tags }` objects rendered as cards and expanded into a full-screen modal via Framer Motion `layoutId` shared-layout animation.
+- **Skills** — array of `{ name, color, level }` objects that power the dye-bottle skill meter on the Skills page.
+- **Work history** — array of `{ year, company, role, color, description }` objects rendered in an alternating timeline on the Work page.
+- **About copy** — a plain string array of paragraphs, rendered sequentially with `whileInView` scroll-triggered animations.
+- **Nav links** — a static array `[{ path, label }]` defined in `Layout.js` and iterated to render `NavLink` components.
+
+Local component state (`useState`) handles UI interactions: modal open/close state on Projects, selected skill on Skills, and contact form field values and submission status on Contact.
+
+## Explore Further
+
+<CardGroup cols={2}>
+  <Card
+    title="Client-Side Routing"
+    icon="route"
+    href="/architecture/routing"
+  >
+    How HashRouter, route definitions, NavLink active indicators, static HTML page stubs, and Framer Motion page transitions all fit together.
+  </Card>
+  <Card
+    title="Tailwind & the Dye Color System"
+    icon="palette"
+    href="/architecture/styling"
+  >
+    Custom `dye-*` color tokens, SVG displacement filters, mix-blend-mode layering, the grain overlay, and the `animate-blob` keyframe.
+  </Card>
+</CardGroup>

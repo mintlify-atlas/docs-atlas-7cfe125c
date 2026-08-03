@@ -1,0 +1,105 @@
+---
+title: "Projects Page — Expandable Cards with Modal Animation"
+sidebarTitle: "Projects"
+description: "Three project cards that expand into full-screen modals using Framer Motion's layoutId shared-layout animation, with live and source links per project."
+---
+
+The `Projects` component (internally `function U`) showcases three portfolio projects as interactive cards. Clicking any card triggers a Framer Motion shared-layout expansion — the card morphs fluidly into a full-screen modal without a cut or fade, creating the illusion of the card growing to fill the viewport.
+
+## What It Displays
+
+The page renders:
+
+1. **Section header** — the title **"PATTERNS I'VE MADE"** enters from above on mount.
+2. **Card grid** — three project cards arranged in a responsive grid. Each card shows the project title, a "technique type" label (the dyeing method metaphor), a color accent bar, and a tag list.
+3. **Modal overlay** — clicking a card opens an expanded modal with the full description and two action buttons: **View Live** (ExternalLink icon) and **Source** (Github icon). Clicking outside the modal or pressing a close control dismisses it.
+
+## Content Data
+
+Projects are stored in the `f` array:
+
+```js
+const f = [
+  {
+    id: 1,
+    title: "Liquid UI Library",
+    type: "Spiral Fold",
+    color: "#0d9488",
+    description:
+      "A React component library focused on organic, fluid animations and SVG filter effects...",
+    tags: ["React", "Framer Motion", "SVG"],
+  },
+  {
+    id: 2,
+    title: "Chroma E-commerce",
+    type: "Crumple Technique",
+    color: "#db2777",
+    description:
+      "A headless Shopify storefront with a dynamic color-shifting theme...",
+    tags: ["Next.js", "Shopify", "Tailwind"],
+  },
+  {
+    id: 3,
+    title: "Flow State App",
+    type: "Bullseye Pattern",
+    color: "#1e3a8a",
+    description:
+      "A productivity tool that uses ambient sound and slowly morphing visuals...",
+    tags: ["TypeScript", "Web Audio API", "Canvas"],
+  },
+];
+```
+
+Each `color` value is used as the card's top accent bar and as the modal's header background tint.
+
+## Animation Details
+
+| Element | Technique | Details |
+|---|---|---|
+| Section title | `initial → animate` on mount | `y: -20 → 0`, `opacity: 0 → 1` |
+| Cards | `whileInView` stagger | Each card enters with `y: 40 → 0`, `opacity: 0 → 1`, staggered by index × 150 ms |
+| Card hover | `whileHover` scale | Cards scale to `1.03` and elevate shadow |
+| Card → modal expand | `layoutId` shared layout | The card and modal share the same `layoutId` string; Framer Motion interpolates all geometry |
+| Modal backdrop | `AnimatePresence` + opacity | Background overlay fades in at `opacity: 0 → 0.6` behind the expanded card |
+| Modal exit | `AnimatePresence` exit | Reverse of the expand — modal shrinks back to card position |
+
+<Note>
+  **About `layoutId` modal animation:** Framer Motion's `layoutId` prop allows two separate elements in the React tree to be treated as the same element across mount/unmount events. When the card unmounts and the modal mounts, both share the same `layoutId` string (e.g., `"project-card-1"`), so Framer Motion automatically FLIP-animates the geometry transition between them. This means no manually coded `position`, `transform`, or `getBoundingClientRect` calls are needed — the library handles all positional interpolation automatically.
+</Note>
+
+## Customization
+
+**Add a new project**
+
+Append an object to the `f` array. All fields are required:
+
+```js
+{
+  id: 4,
+  title: "Your New Project",
+  type: "Ice Fold",            // The dyeing-technique label
+  color: "#7c3aed",            // Accent color (hex)
+  description: "A short description of what the project does and the interesting tech choices behind it.",
+  tags: ["Vue", "D3", "GSAP"],
+}
+```
+
+**Change the live or source URLs**
+
+The **View Live** and **Source** buttons currently render without `href` values in the modal. Wire them up by adding `url` and `repo` fields to each `f` entry and threading them into the button `href` props inside the modal JSX.
+
+**Change card accent colors**
+
+Each project's `color` field controls its accent bar and modal header tint. Replace the hex value with any valid CSS color:
+
+```js
+color: "#7c3aed"  // purple
+```
+
+**Adjust stagger timing**
+
+The per-card stagger is `index * 0.15` seconds. To speed up the entrance, reduce the multiplier:
+
+```js
+transition={{ delay: index * 0.08 }}
+```
