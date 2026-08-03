@@ -1,10 +1,10 @@
 ---
 title: "Contact Page — Dye-Splash Form and Success Animation"
 sidebarTitle: "Contact"
-description: "A three-field contact form with a 'Soaking…' loading state and a dye-splash SVG filter success animation — currently a front-end simulation only."
+description: "A three-field contact form with a 'Soaking…' loading state and an SVG displacement-map success animation — currently a front-end simulation only."
 ---
 
-The `Contact` component (internally `function X`) presents a minimal contact form styled around the dye-splash aesthetic. On submission, the button transitions to a *"Soaking…"* loading state for 1 500 ms before the entire background animates with an SVG `dye-splash` filter and a success message replaces the form.
+The `Contact` component (internally `function X`) presents a minimal contact form styled around the dye-splash aesthetic. On submission, the button transitions to a *"Soaking…"* loading state for 1 500 ms before the background animates with an SVG `contact-dye` displacement filter and a success message replaces the form.
 
 ## What It Displays
 
@@ -16,7 +16,7 @@ The page contains:
    - **Email** — `type="email"`, required
    - **Message** — `<textarea>`, required
 3. **Submit button** — labeled **"Send Message"** at rest. During the simulated async delay it shows **"Soaking…"** with a disabled state.
-4. **Success state** — after the delay the form is replaced by the message: *"Message soaked in! I'll get back to you before the dye dries."* The background simultaneously transitions to the `dye-splash` SVG filter effect.
+4. **Success state** — after the 1 500 ms delay the form is replaced by the heading *"Message soaked in!"* and the paragraph *"I'll get back to you before the dye dries."* The background simultaneously transitions to the `contact-dye` SVG filter effect (a `feTurbulence` + `feDisplacementMap` applied to a teal rect and magenta circle).
 
 <Warning>
   **The form submit is a UI-only simulation.** There is no backend, API route, or email service connected. The 1 500 ms delay and success message are triggered by a `setTimeout` — no data is sent anywhere. To make the form functional, you must integrate a form service such as [Formspree](https://formspree.io), [EmailJS](https://www.emailjs.com), or a custom API endpoint. Replace the `setTimeout` mock with your real `fetch` / `axios` call inside the submit handler.
@@ -35,8 +35,9 @@ subtitle: "Got a project in mind? Let's mix some colors together."
 idle:     "Send Message"
 loading:  "Soaking..."
 
-// Success message
-"Message soaked in! I'll get back to you before the dye dries."
+// Success message (two elements)
+heading:  "Message soaked in!"
+body:     "I'll get back to you before the dye dries."
 ```
 
 Form field labels and `placeholder` attributes are also inline strings — edit them directly in the JSX.
@@ -45,13 +46,11 @@ Form field labels and `placeholder` attributes are also inline strings — edit 
 
 | Element | Technique | Details |
 |---|---|---|
-| Section title | `initial → animate` on mount | `y: -20 → 0`, `opacity: 0 → 1` |
-| Subtitle | Delayed fade | Enters ~150 ms after the title |
-| Form fields | `whileInView` stagger | Each field slides up and fades in, staggered by index |
-| Submit button | `whileHover` / `whileTap` | Scale up on hover (`1.04`), scale down on tap (`0.97`) |
+| Section title + form block | Framer Motion `initial → animate` on mount | `y: 20 → 0`, `opacity: 0 → 1` |
+| Submit button | `hover:scale-[1.02]` / `active:scale-[0.98]` | CSS utility scale classes; inner fill uses Framer Motion `whileHover` radial expand |
 | Loading state | State-driven re-render | `isLoading` state swap replaces button text and disables interaction |
-| Success message | `AnimatePresence` swap | Form exits with `opacity: 0`, success block enters with `opacity: 0 → 1` and `y: 20 → 0` |
-| Background | SVG filter transition | On success, the `dye-splash` SVG filter is applied to the background element with an animated `feDisplacementMap` scale |
+| Success message | State-driven swap | `isSuccess` state replaces the form with the success block; Framer Motion `initial: {opacity:0, scale:0.9} → animate: {opacity:1, scale:1}` |
+| Background filter | Framer Motion `animate` opacity | On success, the `contact-dye` SVG filter overlay fades from `opacity: 0 → 1` over 2 s |
 
 ## Customization
 
@@ -94,14 +93,16 @@ const handleSubmit = async (e) => {
 
 **Change the success message**
 
-Locate the success-state render block and update the string:
+Locate the success-state render block and update the strings:
 
 ```jsx
 // Before
-"Message soaked in! I'll get back to you before the dye dries."
+<h3>Message soaked in!</h3>
+<p>I'll get back to you before the dye dries.</p>
 
 // After
-"Thanks! I'll be in touch within 48 hours."
+<h3>Thanks!</h3>
+<p>I'll be in touch within 48 hours.</p>
 ```
 
 **Change the loading delay (mock only)**
@@ -120,5 +121,5 @@ setTimeout(() => {
 Add a controlled `<input>` or `<textarea>` element with its own `useState` entry, include it in the validation check, and pass it to your form service payload.
 
 <Tip>
-  If you add real form submission, consider adding a visible error state alongside the success state. The `AnimatePresence` swap pattern already in the component makes it straightforward to add a third `isError` branch that swaps in a failure message with the same animation.
+  If you add real form submission, consider adding a visible error state alongside the success state. A third `isError` branch using the same state-swap pattern makes it straightforward to display a failure message with matching styling.
 </Tip>

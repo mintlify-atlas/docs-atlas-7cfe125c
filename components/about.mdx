@@ -12,7 +12,7 @@ The page is divided into three visual areas:
 
 1. **TieDyeBackground** — full-bleed canvas with `variant="bullseye"` and `opacity={0.3}`. The lower opacity keeps the background subtle so the text remains legible.
 2. **Header block** — the title **"THE HUMAN BEHIND THE DYE"** and subtitle *"Mixing logic and liquid since 2018"* sit at the top of the content column, both animated on mount.
-3. **Story timeline** — a vertical line runs down the left side of the content area. Each of the five story paragraphs is attached to the rail with an animated circular dot marker that scales in just before the accompanying text fades into view.
+3. **Story timeline** — a vertical line runs down the left side of the content area. Each of the five story paragraphs is attached to the rail with a colored circular dot marker. Each paragraph and its dot animate in together as a single `motion.div` using `whileInView`.
 
 <Tip>
   The `"bullseye"` background variant contrasts nicely with the linear timeline layout — concentric rings versus a straight rail — reinforcing the hand-crafted, mixed-media theme.
@@ -24,8 +24,8 @@ The five story paragraphs are stored in the `V` array inside the component:
 
 ```js
 const V = [
-  "I didn't start with code. I started with colors, fabrics...",
-  "Then I discovered the web. It felt like a new kind of canvas...",
+  "I didn't start with code. I started with colors, fabrics, and the messy unpredictability of dye.",
+  "Then I discovered the web. It felt like a new kind of canvas—one where the colors could move, respond, and connect.",
   "Now, I blend the organic chaos of art with the structured logic of engineering.",
   "I build interfaces that don't just function, they flow. They breathe.",
   "Some stains are intentional. Some bugs become features. It's all part of the pattern.",
@@ -43,11 +43,9 @@ subtitle: "Mixing logic and liquid since 2018"
 
 | Element | Technique | Details |
 |---|---|---|
-| Page title | `initial → animate` on mount | `y: -20 → 0`, `opacity: 0 → 1` |
-| Subtitle | Delayed opacity fade | Enters ~200 ms after the title |
-| Dot markers | `whileInView` scale | `scale: 0 → 1` with a spring, triggers once per dot |
-| Story paragraphs | `whileInView` slide | `x: -30 → 0`, `opacity: 0 → 1`; each staggered by index |
-| Left border rail | CSS `scaleY` grow | Animated from top to bottom on first paint |
+| Page title + header block | Framer Motion `initial → animate` on mount | `opacity: 0 → 1`, `x: -50 → 0` |
+| Dot markers + paragraphs | `whileInView` combined | Each `motion.div` wraps both the dot and paragraph; `y: 50 → 0`, `opacity: 0 → 1`, `rotate: -5 → 0`; staggered by `index × 0.1 s` |
+| Left border rail | CSS `border-l-2` | Static left border on the container div |
 
 All `whileInView` triggers use `{ once: true }` so paragraphs don't re-animate on scroll back.
 
@@ -59,8 +57,8 @@ Update the `V` array. Each string becomes one timeline entry. The dot and animat
 
 ```js
 const V = [
-  "I didn't start with code. I started with colors, fabrics...",
-  "Then I discovered the web. It felt like a new kind of canvas...",
+  "I didn't start with code. I started with colors, fabrics, and the messy unpredictability of dye.",
+  "Then I discovered the web. It felt like a new kind of canvas—one where the colors could move, respond, and connect.",
   // Add a new paragraph here — a dot and animation are added automatically
   "Open source contributions keep me curious and connected.",
 ];
@@ -89,7 +87,7 @@ The bullseye canvas opacity is set directly on the component prop. Lower values 
 
 **Change dot marker color**
 
-Each dot's background color defaults to the primary teal token. To give individual entries different colors, pass a `color` property into each `V` array item and map it to the dot's `backgroundColor` style.
+Each dot's background color is set to `bg-dye-primary` (teal). To give individual entries different colors, pass a `color` property into each `V` array item and map it to the dot's `backgroundColor` style.
 
 <Note>
   The timeline layout uses a CSS left-border on the container div, not an absolutely positioned line element. If you increase the number of story items significantly, ensure the container has enough `min-height` to keep the rail from truncating before the last dot.

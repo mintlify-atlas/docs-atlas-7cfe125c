@@ -11,12 +11,12 @@ The `Home` component (internally `function G`) is the first thing visitors see. 
 The layout stacks four visual layers from back to front:
 
 1. **TieDyeBackground** — a full-bleed canvas element rendered with `variant="spiral"` and `opacity={0.6}`, giving the page its signature swirling texture.
-2. **Animated blobs** — three absolutely-positioned `div` elements (`dye-light`, `dye-magenta`, `dye-ocean`) that slowly drift and pulse in the background using Framer Motion's `animate` loop.
-3. **Headline** — the large text **"DYED IN / THE WOOL"** is rendered with an SVG `linearGradient` overlay that transitions from teal → magenta → ocean. Each word entrance is staggered.
-4. **Tagline + CTA** — the subheading *"Hand-dyed code, made in small batches"* fades in below the headline, followed by a **"Dive In"** button that navigates to `/projects`.
+2. **Animated blobs** — three absolutely-positioned `div` elements (`dye-light`, `dye-magenta`, `dye-ocean`) that slowly drift in the background using the global CSS `animate-blob` keyframe animation. Each blob has a staggered `animationDelay` (0 s, 2 s, 4 s).
+3. **Headline** — the large text **"DYED IN / THE WOOL"** is rendered with an SVG `linearGradient` overlay that transitions from teal → magenta → ocean, clipped over the "DYED IN" span. The entire headline animates in as one unit via a scale + opacity spring.
+4. **Tagline + CTA** — the subheading *"Hand-dyed code, made in small batches"* fades in above the headline, followed by a **"Dive In"** button that navigates to `/projects`.
 
 <Tip>
-  The headline uses an SVG `<linearGradient>` clipped to the text — not a CSS gradient — which enables smooth cross-browser animated color stops without `-webkit-background-clip` hacks.
+  The headline uses an SVG `<linearGradient>` clipped to the text — not a CSS gradient — which enables smooth cross-browser color stops without `-webkit-background-clip` hacks.
 </Tip>
 
 ## Content Data
@@ -24,14 +24,14 @@ The layout stacks four visual layers from back to front:
 The copy lives inline inside the component. To update it, locate the strings directly in the component body:
 
 ```jsx
-// Tagline
+// Tagline (renders above the headline)
 "Hand-dyed code, made in small batches"
 
 // Headline (split across two lines)
 "DYED IN / THE WOOL"
 
-// Body copy
-"I weave liquid logic and vibrant interfaces..."
+// Body copy (paragraph below the headline)
+"I weave liquid logic and vibrant interfaces. A developer portfolio that feels like scrolling through a beautiful piece of tie-dyed fabric come alive."
 
 // CTA button
 "Dive In"  // navigates to /projects
@@ -41,13 +41,14 @@ The copy lives inline inside the component. To update it, locate the strings dir
 
 | Element | Technique | Details |
 |---|---|---|
-| Blob 1 (`dye-light`) | Framer Motion `animate` loop | Translates X/Y on an infinite cycle |
-| Blob 2 (`dye-magenta`) | Framer Motion `animate` loop | Offset phase from blob 1 for organic feel |
-| Blob 3 (`dye-ocean`) | Framer Motion `animate` loop | Slower cycle, larger radius |
-| Headline words | `initial → animate` stagger | Each word enters from below with `y: 40 → 0`, `opacity: 0 → 1` |
-| SVG gradient | CSS `@keyframes` | Gradient stop positions shift over time |
-| Tagline | Delayed `opacity` fade | Enters after headline stagger completes |
-| CTA button | Scale + opacity on mount | Subtle bounce via `spring` easing |
+| Blob 1 (`dye-light`) | CSS `animate-blob` keyframe | Drifts on an infinite CSS animation cycle |
+| Blob 2 (`dye-magenta`) | CSS `animate-blob` keyframe | `animationDelay: "2s"` for offset phase |
+| Blob 3 (`dye-ocean`) | CSS `animate-blob` keyframe | `animationDelay: "4s"`, slower feel |
+| Headline (`h1`) | Framer Motion `initial → animate` | `scale: 0.9 → 1`, `opacity: 0 → 1` via `spring` with `bounce: 0.4` |
+| SVG gradient | Static SVG `linearGradient` | Fixed color stops — teal `#2dd4bf`, magenta `#db2777`, ocean `#0369a1`; no animation |
+| Tagline | Framer Motion `initial → animate` | `opacity: 0 → 1`, `y: 20 → 0`, delayed 200 ms |
+| Body copy | Framer Motion `initial → animate` | `opacity: 0 → 1`, delayed 600 ms |
+| CTA button | Framer Motion `initial → animate` | `opacity: 0 → 1`, `y: 20 → 0`, delayed 800 ms; `whileHover: scale 1.05`, `whileTap: scale 0.95` |
 
 ## Customization
 
@@ -82,10 +83,12 @@ navigate('/contact')
 
 **Adjust blob animation speed**
 
-Each blob's Framer Motion `transition` object has a `duration` key. Increase the value to slow the drift:
+Each blob's speed is controlled by the global `animate-blob` CSS keyframe. Adjust the `animation-duration` in the stylesheet to slow or speed up the drift:
 
-```jsx
-transition={{ duration: 18, repeat: Infinity, ease: "easeInOut" }}
+```css
+.animate-blob {
+  animation-duration: 18s;  /* increase to slow down */
+}
 ```
 
 <Note>

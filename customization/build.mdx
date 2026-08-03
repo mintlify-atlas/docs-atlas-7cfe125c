@@ -1,7 +1,7 @@
 ---
-title: "Building and Deploying Dyed in the Wool"
+title: "Build, Preview, and Deploy Dyed in the Wool with Vite"
 sidebarTitle: "Build"
-description: "Run vite build to produce an optimized static bundle, then deploy to GitHub Pages, Netlify, Vercel, or any CDN — no server required."
+description: "Run npm run build to produce an optimized static bundle, then deploy to GitHub Pages, Netlify, Vercel, or any static host — no server required."
 ---
 
 ## Overview
@@ -23,17 +23,16 @@ Vite starts at `http://localhost:5173` by default. Changes to source files are r
 Compile, bundle, and minify the app for production:
 
 ```bash
-# Development
-npm run dev
-
-# Production build
 npm run build
+```
 
-# Preview production build locally
+`npm run build` outputs optimized, minified JS and CSS into the `dist/` directory. To verify the bundle before deploying, run:
+
+```bash
 npm run preview
 ```
 
-`npm run build` outputs optimized, minified JS and CSS into the `dist/` directory. `npm run preview` spins up a local server pointing at `dist/` so you can verify the production bundle before deploying.
+`npm run preview` spins up a local server pointing at `dist/` so you can confirm the production build behaves as expected.
 
 ## GitHub Pages Deployment
 

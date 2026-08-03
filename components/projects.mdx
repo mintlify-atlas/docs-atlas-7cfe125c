@@ -11,8 +11,8 @@ The `Projects` component (internally `function U`) showcases three portfolio pro
 The page renders:
 
 1. **Section header** — the title **"PATTERNS I'VE MADE"** enters from above on mount.
-2. **Card grid** — three project cards arranged in a responsive grid. Each card shows the project title, a "technique type" label (the dyeing method metaphor), a color accent bar, and a tag list.
-3. **Modal overlay** — clicking a card opens an expanded modal with the full description and two action buttons: **View Live** (ExternalLink icon) and **Source** (Github icon). Clicking outside the modal or pressing a close control dismisses it.
+2. **Card grid** — three project cards arranged in a responsive grid. Each card shows the project title, a "technique type" label (the dyeing method metaphor), a color accent fill, and a tag list.
+3. **Modal overlay** — clicking a card opens an expanded modal with the full description and two action buttons: **View Live** (ExternalLink icon) and **Source** (Github icon). Clicking outside the modal or pressing the close button dismisses it.
 
 ## Content Data
 
@@ -26,7 +26,7 @@ const f = [
     type: "Spiral Fold",
     color: "#0d9488",
     description:
-      "A React component library focused on organic, fluid animations and SVG filter effects...",
+      "A React component library focused on organic, fluid animations and SVG filter effects. Built to break the rigid grid of modern web design.",
     tags: ["React", "Framer Motion", "SVG"],
   },
   {
@@ -35,7 +35,7 @@ const f = [
     type: "Crumple Technique",
     color: "#db2777",
     description:
-      "A headless Shopify storefront with a dynamic color-shifting theme...",
+      "A headless Shopify storefront with a dynamic color-shifting theme based on the product being viewed. Smooth transitions and a custom cart experience.",
     tags: ["Next.js", "Shopify", "Tailwind"],
   },
   {
@@ -44,27 +44,28 @@ const f = [
     type: "Bullseye Pattern",
     color: "#1e3a8a",
     description:
-      "A productivity tool that uses ambient sound and slowly morphing visuals...",
+      "A productivity tool that uses ambient sound and slowly morphing visuals to help users maintain focus. Features a custom audio engine.",
     tags: ["TypeScript", "Web Audio API", "Canvas"],
   },
 ];
 ```
 
-Each `color` value is used as the card's top accent bar and as the modal's header background tint.
+Each `color` value is used as the card's full background fill and as the modal's left-panel background tint.
 
 ## Animation Details
 
 | Element | Technique | Details |
 |---|---|---|
 | Section title | `initial → animate` on mount | `y: -20 → 0`, `opacity: 0 → 1` |
-| Cards | `whileInView` stagger | Each card enters with `y: 40 → 0`, `opacity: 0 → 1`, staggered by index × 150 ms |
-| Card hover | `whileHover` scale | Cards scale to `1.03` and elevate shadow |
-| Card → modal expand | `layoutId` shared layout | The card and modal share the same `layoutId` string; Framer Motion interpolates all geometry |
-| Modal backdrop | `AnimatePresence` + opacity | Background overlay fades in at `opacity: 0 → 0.6` behind the expanded card |
+| Cards | Framer Motion `layoutId` | Each card is a `motion.div` with `layoutId: "card-{id}"` |
+| Card hover | `whileHover` scale | Cards scale to `1.02` |
+| Card tap | `whileTap` scale | Cards scale to `0.98` on press |
+| Card → modal expand | `layoutId` shared layout | The card and modal share the same `layoutId` string (e.g., `"card-1"`); Framer Motion interpolates all geometry |
+| Modal backdrop | `AnimatePresence` + opacity | Background overlay fades in via `opacity: 0 → 1` with `bg-dye-fabric/80 backdrop-blur-sm` |
 | Modal exit | `AnimatePresence` exit | Reverse of the expand — modal shrinks back to card position |
 
 <Note>
-  **About `layoutId` modal animation:** Framer Motion's `layoutId` prop allows two separate elements in the React tree to be treated as the same element across mount/unmount events. When the card unmounts and the modal mounts, both share the same `layoutId` string (e.g., `"project-card-1"`), so Framer Motion automatically FLIP-animates the geometry transition between them. This means no manually coded `position`, `transform`, or `getBoundingClientRect` calls are needed — the library handles all positional interpolation automatically.
+  **About `layoutId` modal animation:** Framer Motion's `layoutId` prop allows two separate elements in the React tree to be treated as the same element across mount/unmount events. When the card unmounts and the modal mounts, both share the same `layoutId` string (e.g., `"card-1"`), so Framer Motion automatically FLIP-animates the geometry transition between them. This means no manually coded `position`, `transform`, or `getBoundingClientRect` calls are needed — the library handles all positional interpolation automatically.
 </Note>
 
 ## Customization
@@ -86,11 +87,11 @@ Append an object to the `f` array. All fields are required:
 
 **Change the live or source URLs**
 
-The **View Live** and **Source** buttons currently render without `href` values in the modal. Wire them up by adding `url` and `repo` fields to each `f` entry and threading them into the button `href` props inside the modal JSX.
+The **View Live** and **Source** buttons currently render with `href="#"` placeholders in the modal. Wire them up by adding `url` and `repo` fields to each `f` entry and threading them into the button `href` props inside the modal JSX.
 
 **Change card accent colors**
 
-Each project's `color` field controls its accent bar and modal header tint. Replace the hex value with any valid CSS color:
+Each project's `color` field controls its card background fill and modal left-panel tint. Replace the hex value with any valid CSS color:
 
 ```js
 color: "#7c3aed"  // purple
@@ -98,7 +99,7 @@ color: "#7c3aed"  // purple
 
 **Adjust stagger timing**
 
-The per-card stagger is `index * 0.15` seconds. To speed up the entrance, reduce the multiplier:
+The per-card stagger is controlled by Framer Motion's transition delay. To speed up the entrance, reduce the multiplier:
 
 ```js
 transition={{ delay: index * 0.08 }}

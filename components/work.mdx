@@ -10,14 +10,14 @@ The `Work` component (internally `function Q`) presents the portfolio's employme
 
 The page is structured as:
 
-1. **Section header** — the title **"THE TAPESTRY"** animates in from the top on mount.
+1. **Section header** — the title **"THE TAPESTRY"** animates in from the left on mount.
 2. **Central timeline rail** — a vertical line runs down the center of the content area from top to bottom.
 3. **Work entry cards** — three cards, alternating left and right of the rail. Each card shows:
    - The **year range** (e.g., *2023 - Present*)
-   - The **company name**
    - The **role/title**
+   - The **company name**
    - A short **description** paragraph
-4. **Colored dot markers** — a circular dot, colored with the entry's `color` value, sits on the central rail at each card's attachment point. Each dot scales in just before its card enters.
+4. **Colored dot markers** — a circular dot, colored with the entry's `color` value, sits on the central rail at each card's attachment point.
 
 ## Content Data
 
@@ -31,7 +31,7 @@ const Z = [
     role: "Senior Frontend Engineer",
     color: "#0d9488",
     description:
-      "Leading the UI architecture for a suite of creative tools...",
+      "Leading the UI architecture for a suite of creative tools. Introduced Framer Motion and WebGL to the core stack.",
   },
   {
     year: "2020 - 2023",
@@ -39,7 +39,7 @@ const Z = [
     role: "Creative Developer",
     color: "#1e3a8a",
     description:
-      "Built award-winning marketing sites with heavy emphasis on scroll-driven animations...",
+      "Built award-winning marketing sites with heavy emphasis on scroll-driven animations and custom SVG interactions.",
   },
   {
     year: "2018 - 2020",
@@ -47,7 +47,7 @@ const Z = [
     role: "Frontend Developer",
     color: "#db2777",
     description:
-      "First engineering hire. Built the MVP from scratch using React...",
+      "First engineering hire. Built the MVP from scratch using React and established the initial design system.",
   },
 ];
 ```
@@ -58,11 +58,11 @@ Entries are rendered in array order — most recent first by convention.
 
 | Element | Technique | Details |
 |---|---|---|
-| Section title | `initial → animate` on mount | `y: -20 → 0`, `opacity: 0 → 1` |
-| Timeline rail | CSS `scaleY` grow | Grows from `0` to `1` along the Y axis on mount, anchored at the top |
-| Dot markers | `whileInView` scale | `scale: 0 → 1` spring, fires once when the dot enters the viewport |
-| Cards (odd index) | `whileInView` slide | `x: -50 → 0`, `opacity: 0 → 1` — enters from the left |
-| Cards (even index) | `whileInView` slide | `x: 50 → 0`, `opacity: 0 → 1` — enters from the right |
+| Section title | `initial → animate` on mount | `x: -20 → 0`, `opacity: 0 → 1` |
+| Timeline rail | CSS `div` with fixed positioning | Static vertical bar; no CSS `scaleY` animation |
+| Dot markers | Inline `style` with `backgroundColor` | Each dot is colored per entry; no separate scale animation |
+| All cards | `whileInView` fade + slide | `y: 50 → 0`, `opacity: 0 → 1`, `duration: 0.6 s`; fires once per card |
+| Card layout alternation | CSS flex direction | Even-indexed entries use `md:flex-row-reverse` to swap card to the left side |
 | Card hover | `whileHover` elevation | Box shadow deepens; subtle `y: -2` lift |
 
 All `whileInView` animations use `{ once: true }` — they do not replay on scroll-back.
@@ -86,7 +86,7 @@ Append an object to the `Z` array. Entries render in the order they appear, so p
 
 **Change an entry's accent color**
 
-Update the `color` field — it controls the dot on the timeline rail and the card's left border or top accent:
+Update the `color` field — it controls the dot on the timeline rail and the year badge background:
 
 ```js
 color: "#f59e0b"  // amber
@@ -98,10 +98,14 @@ Directly update the `company`, `role`, or `description` strings in the `Z` array
 
 **Adjust the alternating direction**
 
-Card direction is determined by `index % 2`. Even-indexed entries slide from the right, odd from the left. To flip this convention, swap the `x` values in the `whileInView` variant definitions.
+Card direction is determined by `index % 2`. Even-indexed entries use `md:flex-row-reverse` (card on the left). To flip this convention, swap the condition:
+
+```jsx
+className={`... ${index % 2 !== 0 ? "md:flex-row-reverse" : ""}`}
+```
 
 <Note>
-  The central timeline rail is drawn with a CSS border or a thin `div`, not an SVG line. If you significantly increase the number of entries, ensure the parent container does not have a fixed `max-height` that would truncate the rail before the final dot.
+  The central timeline rail is drawn with a thin `div`, not an SVG line. If you significantly increase the number of entries, ensure the parent container does not have a fixed `max-height` that would truncate the rail before the final dot.
 </Note>
 
 <Tip>

@@ -1,7 +1,7 @@
 ---
-title: "Static HTML Pages for GitHub Pages Routing"
+title: "Static HTML Stubs for Hash Routing on GitHub Pages"
 sidebarTitle: "Static Pages"
-description: "Dyed in the Wool pre-generates static HTML files for each route so GitHub Pages serves direct links correctly without a 404 — learn how the strategy works and how to add new routes."
+description: "Each route has a static HTML stub that sets the correct hash before React boots, so GitHub Pages can serve direct links without returning a 404."
 ---
 
 ## The Problem
@@ -27,15 +27,21 @@ Every page stub follows this structure (from the actual source in `pages/About.h
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>About | dyed-in-the-wool</title>
     <script type="module" crossorigin src="../assets/main.js"></script>
+    <link rel="modulepreload" crossorigin href="../assets/proxy.js">
+    <link rel="modulepreload" crossorigin href="./components/DyeDropCursor.js">
+    <link rel="modulepreload" crossorigin href="./components/Layout.js">
+    <link rel="modulepreload" crossorigin href="./components/TieDyeBackground.js">
     <link rel="stylesheet" crossorigin href="../assets/main.css">
     <script>
-      window.__STATIC_PAGE_ROUTE__ = "/about";
-      if (!window.location.hash || window.location.hash === "#/" || window.location.hash === "#") {
-        window.location.hash = "/about";
-      }
-    </script>
+  window.__STATIC_PAGE_ROUTE__ = "/about";
+  if (!window.location.hash || window.location.hash === "#/" || window.location.hash === "#") {
+    window.location.hash = "/about";
+  }
+</script>
   </head>
   <body>
     <div id="root"></div>

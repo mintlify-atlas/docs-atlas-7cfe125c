@@ -1,7 +1,7 @@
 ---
-title: "Tailwind CSS and the Dye Color System"
+title: "Tailwind CSS, the dye-* Color System, and Visual Effects"
 sidebarTitle: "Styling"
-description: "Dyed in the Wool's visual language is built on custom Tailwind tokens, SVG displacement filters, and Framer Motion. Learn how the dye-* color system and texture effects work."
+description: "Custom dye-* Tailwind color tokens, SVG displacement filters, mix-blend-mode layering, the grain overlay, and the animate-blob keyframe explained."
 ---
 
 Dyed in the Wool's visual identity is built around the metaphor of fabric and dye — organic, saturated, and slightly unpredictable. Tailwind CSS provides the structural utility layer, while a set of custom `dye-*` color tokens, SVG noise filters, and CSS `mix-blend-mode` properties combine to produce the handcrafted look.
@@ -146,10 +146,10 @@ The pulsing, blurry colored circles on the Home page background are powered by a
 
 ```css
 @keyframes blob {
-  0%   { transform: translate(0px, 0px) scale(1); }
-  33%  { transform: translate(30px, -50px) scale(1.1); }
-  66%  { transform: translate(-20px, 20px) scale(0.9); }
-  100% { transform: translate(0px, 0px) scale(1); }
+  0%  { transform: translate(0px, 0px) scale(1); }
+  33% { transform: translate(30px, -50px) scale(1.1); }
+  66% { transform: translate(-20px, 20px) scale(0.9); }
+  to  { transform: translate(0px, 0px) scale(1); }
 }
 
 .animate-blob {

@@ -1,7 +1,7 @@
 ---
-title: "Client-Side Routing with React Router v6"
+title: "Client-Side Routing: HashRouter, Routes, and Transitions"
 sidebarTitle: "Routing"
-description: "Dyed in the Wool uses React Router v6 with HashRouter for GitHub Pages compatibility. Learn the route definitions, navigation structure, and page transition strategy."
+description: "How Dyed in the Wool uses HashRouter, six nested routes, a spring-animated NavLink indicator, and blur-dissolve Framer Motion page transitions."
 ---
 
 Dyed in the Wool is deployed as a fully static site on GitHub Pages. Because GitHub Pages serves files from a flat directory without server-side redirect rules, the app uses React Router v6's `HashRouter` — routing via the URL hash (`/#/about`) rather than the path (`/about`). This means every direct URL visit lands on `index.html`, and the hash fragment tells the router which page to display.

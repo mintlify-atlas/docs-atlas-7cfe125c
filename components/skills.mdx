@@ -11,8 +11,8 @@ The `Skills` component (internally `function K`) turns a traditional skills list
 The layout contains:
 
 1. **Section header** — title **"COLOR PALETTE"** and the instructional subtitle *"Select a dye bottle to see the mix."*
-2. **Bottle row** — five dye-bottle SVG/div illustrations side by side, each labeled with the skill name beneath it. The bottle cap and body use the skill's `color` value.
-3. **Detail panel** — when a bottle is selected, a panel appears (or animates in) showing the skill name, the `level` as a large percentage number, and a circular progress ring filled to that percentage using the skill's color.
+2. **Bottle row** — five dye-bottle SVG/div illustrations side by side, each labeled with the skill name beneath it. The bottle cap uses `bg-dye-indigo` and the liquid fill uses the skill's `color` value.
+3. **Detail panel** — when a bottle is selected, a circular panel (rounded full) fills with the skill's color and displays the `level` percentage as a large number in the center.
 
 <Tip>
   Only one bottle can be selected at a time. Clicking a different bottle deselects the previous one and re-runs the fill animation for the newly selected skill.
@@ -24,30 +24,28 @@ Skills are stored in the `Y` array. The `level` field is an integer from **0 to 
 
 ```js
 const Y = [
-  { name: "React",          color: "#0d9488", level: 90 },
-  { name: "TypeScript",     color: "#1e3a8a", level: 85 },
-  { name: "CSS/Tailwind",   color: "#db2777", level: 95 },
-  { name: "Framer Motion",  color: "#2dd4bf", level: 80 },
-  { name: "SVG Filters",    color: "#0369a1", level: 75 },
+  { name: "React",         color: "#0d9488", level: 90 },
+  { name: "TypeScript",    color: "#1e3a8a", level: 85 },
+  { name: "CSS/Tailwind",  color: "#db2777", level: 95 },
+  { name: "Framer Motion", color: "#2dd4bf", level: 80 },
+  { name: "SVG Filters",   color: "#0369a1", level: 75 },
 ];
 ```
 
 <Note>
-  The `level` field must be an integer between **0 and 100**. It directly controls both the liquid fill height inside the bottle visualization and the stroke offset of the circular progress ring. Values outside this range will produce visual overflow or an empty bottle.
+  The `level` field must be an integer between **0 and 100**. It directly controls the liquid fill height inside the bottle visualization (rendered as a `height` percentage via Framer Motion). Values outside this range will produce visual overflow or an empty bottle.
 </Note>
 
 ## Animation Details
 
 | Element | Technique | Details |
 |---|---|---|
-| Section title | `initial → animate` on mount | `opacity: 0 → 1`, slight upward translate |
-| Subtitle | Delayed fade | Enters 150 ms after the title |
-| Bottles | `whileInView` stagger | Each bottle fades and scales in, staggered by index |
-| Bottle hover | `whileHover` | Slight upward nudge (`y: -6`) and shadow intensification |
-| Liquid fill | `animate` on selection | `height` (or `scaleY`) transitions from 0 to `level%` with `spring` easing |
-| Circular ring | SVG `strokeDashoffset` animate | Offset transitions from full circumference to `(1 - level/100) × circumference` |
-| Level number | Counter animation | Counts up from 0 to `level` over ~600 ms |
-| Detail panel | `AnimatePresence` | Fades and slides in from below when a bottle is selected; exits cleanly when deselected |
+| Section title | `initial → animate` on mount | `opacity: 0 → 1`, `y: -20 → 0` |
+| Bottles | `initial → animate` stagger | Each bottle fades and slides up, staggered by `index × 0.1 s` |
+| Bottle hover | `whileHover` | Upward nudge (`y: -10`) on hover |
+| Liquid fill | Framer Motion `animate` on mount | `height` transitions from `0` to `level%` with `duration: 1 s`, staggered by `0.5 + index × 0.1 s` |
+| Detail panel | `AnimatePresence` with `mode="wait"` | Fades and scales in (`scale: 0 → 1`, `opacity: 0 → 1`) when a bottle is selected; exits with `scale: 1.5`, `opacity: 0` |
+| Level number | Static render inside panel | Displays `{level}%` as a large `h2` inside the selected skill's color circle |
 
 ## Customization
 
@@ -63,7 +61,7 @@ Remove an entry by deleting its object from the array.
 
 **Change a skill's color**
 
-Update the `color` hex in the relevant array entry. The same value tints the bottle liquid, the cap, and the circular progress ring:
+Update the `color` hex in the relevant array entry. The same value tints the bottle liquid fill and the circular detail panel background:
 
 ```js
 { name: "React", color: "#6366f1", level: 90 }  // indigo instead of teal
@@ -79,8 +77,8 @@ Edit the `level` integer (0–100). The fill animation re-runs automatically on 
 
 **Adjust the fill animation speed**
 
-The bottle fill uses a Framer Motion `spring` transition. To make it slower and more dramatic, increase the `duration` or reduce `stiffness`:
+The bottle fill uses a Framer Motion `animate` transition with `duration: 1`. To make it slower, increase the duration:
 
 ```js
-transition={{ type: "spring", stiffness: 40, damping: 12 }}
+transition={{ duration: 2, delay: 0.5 + index * 0.1 }}
 ```

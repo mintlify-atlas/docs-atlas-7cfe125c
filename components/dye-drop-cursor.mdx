@@ -1,7 +1,7 @@
 ---
-title: "DyeDropCursor: Animated Ink-Drop Cursor Trail"
+title: "DyeDropCursor: Custom Animated Ink-Drop Cursor Trail"
 sidebarTitle: "DyeDropCursor"
-description: "DyeDropCursor replaces the browser cursor with a custom animated teal circle that leaves fading ink-drop particles as you move — and swells on interactive elements."
+description: "DyeDropCursor replaces the native cursor with a spring-animated teal circle that leaves fading ink-drop particles as you move the mouse."
 ---
 
 ## Overview
@@ -9,7 +9,7 @@ description: "DyeDropCursor replaces the browser cursor with a custom animated t
 `DyeDropCursor` replaces the native browser cursor with a `motion.div` teal circle that follows the mouse using a Framer Motion spring animation. As you move, it continuously spawns small colored circles — "ink drops" — that scale up and fade out over one second, leaving a trail reminiscent of ink dispersing through wet fabric.
 
 <Note>
-  The component injects `cursor: none` via Tailwind's utility classes on its container, which hides the browser's native cursor for the entire page while `DyeDropCursor` is mounted. If you unmount the component, the system cursor automatically reappears.
+  `DyeDropCursor` does not hide the native browser cursor. The component's container carries only `pointer-events-none fixed inset-0 z-[100] overflow-hidden` — no `cursor: none` style is applied. If you want to suppress the system cursor, add `cursor-none` to the `<html>` or `<body>` element in your global CSS.
 </Note>
 
 <Warning>

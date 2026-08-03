@@ -1,7 +1,7 @@
 ---
-title: "Framer Motion Animation Configuration"
+title: "Dyed in the Wool — Framer Motion Animation Reference"
 sidebarTitle: "Animations"
-description: "Every Dyed in the Wool animation is a Framer Motion variant. Learn the patterns used for page entry, scroll triggers, hover states, and the blur page transition."
+description: "Every animation in Dyed in the Wool is a Framer Motion variant. Exact values for page entry, scroll reveals, hover states, and the blur page transition."
 ---
 
 ## Overview
@@ -146,6 +146,20 @@ The active-route underline in the navigation uses a shared layout element so it 
 ```
 
 Only one instance of the element with `layoutId="nav-indicator"` should exist in the DOM at any time — the currently active nav item renders it. Framer Motion tracks its position and animates it to the new location whenever the active link changes. The `stiffness: 300 / damping: 30` spring feels snappy without overshooting.
+
+---
+
+### 10. Cursor — Spring Follow
+
+The `DyeDropCursor` dot that tracks the pointer uses a spring transition so it trails the mouse with natural physics rather than teleporting.
+
+```js
+// motion.div animated on every mouse move
+animate:    { x, y, width, height, backgroundColor }
+transition: { type: 'spring', stiffness: 500, damping: 28, mass: 0.5 }
+```
+
+The high `stiffness: 500` keeps the cursor close to the pointer at all times, while `damping: 28` and `mass: 0.5` prevent excessive oscillation. Lowering `stiffness` creates a lazier, more exaggerated trail; raising `damping` makes it feel heavier and less springy.
 
 ---
 
